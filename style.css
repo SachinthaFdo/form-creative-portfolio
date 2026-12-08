@@ -151,7 +151,13 @@
 /* Stack depth: incoming panels retain full size; outgoing ones retreat into the scene. */
 .discipline-stack{background:#09090d}
 @media(min-height:621px) and (prefers-reduced-motion:no-preference){
-.discipline-stack .discipline-panel{--recede:0;transform:translate3d(0,calc(-12px * var(--recede)),0) scale(calc(1 - .115 * var(--recede)));transform-origin:50% 25%;will-change:transform}
+.discipline-stack .discipline-panel{--recede:0;transform:none;will-change:auto}
+ /* Keep the sticky surface full bleed; only the scene and its content recede.
+    The canvas begins with slight overscan, then pulls back to its full frame. */
+.discipline-stack .discipline-panel > .field{transform:scale(calc(1.13 - .13 * var(--recede)));transform-origin:50% 25%;will-change:transform}
+.discipline-stack .discipline-panel > .world-head{transform:translateY(calc(12px * var(--recede))) scale(calc(1 - .115 * var(--recede)));transform-origin:50% 0}
+.discipline-stack .discipline-panel > .world-title{transform:translateY(calc(-12px * var(--recede))) scale(calc(1 - .115 * var(--recede)));transform-origin:50% 25%}
+.discipline-stack .discipline-panel > div:last-child{transform:translateY(calc(-28px * var(--recede))) scale(calc(1 - .115 * var(--recede)));transform-origin:50% 100%}
 .discipline-stack .discipline-panel::before{content:"";position:absolute;inset:0;z-index:4;background:#05050a;opacity:calc(.24 * var(--recede));pointer-events:none}
 }
 @media(max-height:620px),(prefers-reduced-motion:reduce){.discipline-stack .discipline-panel{transform:none;will-change:auto}}
