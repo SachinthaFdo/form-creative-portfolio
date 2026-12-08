@@ -5,7 +5,7 @@ A commercial-facing digital agency website for web design and development, softw
 **Production:** https://form-creative-portfolio.vercel.app/
 
 ## Features
-- Original WebGL motion, monochrome/orange visual system and native scroll-linked discipline panels.
+- Original WebGL motion, steel blue, orange, charcoal, black and ivory visual system and native scroll-linked discipline panels.
 - Six dedicated service pages, selected work with clearly labelled original concepts, studio, approach and contact pages.
 - Page-specific SEO metadata, canonical URLs, structured data, sitemap, robots and PNG social preview.
 - Responsive navigation, reduced-motion handling and local brief fallback.
@@ -22,3 +22,6 @@ Enable Vercel Web Analytics in the project and set `FORM_ANALYTICS_ENABLED=true`
 
 ## Branch and deployment
 `agency-brand-launch` is the agency update branch. `main` is deliberately untouched. Deploy the reviewed branch through the Personal Vercel project. No client claims or testimonials are fabricated.
+
+## Visual direction
+The agency branch retains the original native scroll-driven discipline stack, masked editorial typography and footer illumination. The six-service directory adds a shared responsive procedural scene instead of one renderer per row. Pointer and focus select a service; the scene transitions with damped interpolation. All artwork is original; no reference-site images, logos, names, or video assets are imported. The palette is `#0B0B0B`, `#303030`, `#617D95`, `#FF744B`, `#EFEFED`, `#F5F5F3`, and ivory `#F4F2E9`. Browser visual and performance checks remain required.
