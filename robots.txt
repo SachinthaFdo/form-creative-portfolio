@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://form-studio-motion.vercel.app/sitemap.xml
