@@ -1,6 +1,6 @@
 const {createHmac,randomUUID}=require('node:crypto');
 const {isIP}=require('node:net');
-const fields={Service:100,Description:3000,Website:500,Budget:100,Timeline:100,Name:120,Email:254,Company:160};
+const fields={Service:100,Description:3000,Website:500,Budget:100,Timeline:100,Name:120,Email:254,Company:160,Country:100};
 const services=new Set(['Web Design & Development','Software Design & Development','Video Editing & Motion Design','Graphic Design & Branding','UI/UX Design','AI & Automation','Combined solution','Other']);
 const limits={ip:5,email:3,global:60};
 const env=()=>process.env;
