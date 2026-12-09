@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MONOLITH — Objects for permanent rooms</title>
+<meta name="description" content="An interactive 3D luxury furniture store by FORM Labs. All products and checkout are fictional.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./monolith.css">
+</head>
+<body>
+<div id="mn">
+<header id="top"><a class="back" href="/labs/#form" target="_top" aria-label="Back to FORM Labs">↖ FORM Labs</a><b>MONOLITH</b><span class="mono hide-s" id="clock">10 52 New York, NY</span><span class="mono hide-s" id="pct">00%</span>
+ <nav aria-label="Primary"><button data-s="home">Home</button><button data-s="details">Details</button><button data-s="index">Index</button><button data-s="info" class="hide-s">Info</button><button id="bagBtn" aria-haspopup="dialog">Bag (<span id="cnt">0</span>) <i></i></button></nav></header>
+<canvas id="gl" role="img" aria-label="Three-view 3D presentation of the selected object"></canvas>
+
+<main id="pg">
+ <section id="stage" aria-label="Product views"><div id="fb" hidden aria-label="Simplified product view (3D unavailable)"></div><div class="vp" id="p0" role="img"></div><div class="vp" id="p1" role="img"></div><div class="vp" id="p2" role="img"></div><div id="zk" role="group" aria-label="View controls"><button class="key" data-a="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button class="key" data-a="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="key" data-a="zrs" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4.5V9h4.5"/></svg></button></div></section>
+ <section id="selrow" aria-label="Choose object"><button class="key" data-a="prev" aria-label="Previous object"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="rail" id="prodRail" role="group" aria-label="Objects"></div><button class="key" data-a="next" aria-label="Next object"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></section>
+ <section id="titles"><div id="tCode" class="mk"><span class="m"></span></div><div id="tName" class="mk"><span class="m"></span></div>
+  <div id="ct" class="mono mk"><span class="m"></span></div></section>
+ <section id="row2"><button class="dim" data-s="details">Details +</button><i class="x" aria-hidden="true"></i><span>Scroll</span></section>
+ <section id="details">
+  <div><span class="mono lab">(About_Product)</span><p id="tAbout" class="mk"><span class="m"></span></p><span class="mono lab">(Specifications)</span><div id="tSpec" class="mk"><dl class="m"></dl></div></div>
+  <div><div id="cfg"><div class="cfgh"><span class="mono">(Product)</span><span style="display:flex;gap:8px"><button class="key sm" data-a="prev" aria-label="Previous object"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="key sm" data-a="next" aria-label="Next object"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></span></div><div id="tPrice" class="mk"><span class="m"></span></div>
+   <span class="mono lab">(Material)</span><div class="rail nolab" id="matRail" role="group" aria-label="Material" style="--d:60px"></div><p class="mono" id="matName"></p>
+   <span class="mono lab">(Quantity)</span><div class="qk"><button class="key" data-a="dq" aria-label="Decrease quantity"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output id="qv" aria-live="polite">1</output><button class="key" data-a="iq" aria-label="Increase quantity"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><span class="mono">Total <b id="qt"></b></span></div>
+   <button class="cta" data-a="add"><span>Add to bag</span><span>→</span></button></div></div>
+ </section>
+ 
+ <section id="index"><span class="mono lab">(Object_Index)</span><ul id="idx"></ul></section><section id="info"><span class="mono lab">(Information)</span><div class="g">
+  <p><b>Studio.</b> A fictional house made for FORM Labs. All objects are fictional; this is an interactive commerce concept.</p>
+  <p><b>Delivery.</b> Lead times are illustrative. No payments are taken.</p>
+  <p><b>Care.</b> Wood oiled yearly. Stone, pH-neutral soap. Metal, soft cloth.</p></div></section>
+</main>
+
+<div id="scrim"></div>
+<aside id="bag" role="dialog" aria-modal="true" aria-labelledby="bagT" aria-hidden="true">
+ <div class="v" data-v="bag"><div class="bh"><span id="bagT">Bag</span><button data-b="close">close</button></div>
+  <ul id="items"></ul>
+  <div class="tot"><div><span>Subtotal</span><span id="sub"></span></div><div><span>Delivery</span><span>Complimentary</span></div><div class="g"><span>Total</span><span id="tot"></span></div></div>
+  <p class="note">Fictional objects. Checkout is a simulation.</p>
+  <button class="cta" data-b="check" id="chk"><span>Checkout</span><span>→</span></button></div>
+ <div class="v" data-v="check" hidden><div class="bh"><span>Review order</span><button data-b="close">close</button></div>
+  <ul id="sum"></ul>
+  <div class="tot"><div class="g"><span>Total</span><span id="tot2"></span></div></div>
+  <p class="note">Demonstration only. No payment details are collected and these fictional objects cannot be purchased.</p>
+  <button class="cta" data-b="place"><span>Place demo order</span><span>→</span></button>
+  <button class="cta gh" data-b="back"><span>Back to bag</span></button></div>
+ <div class="v" data-v="done" hidden><div class="bh"><span>Demo order</span><button data-b="close">close</button></div>
+  <div class="done"><h3>Thank you.</h3><p id="ref" class="mono"></p><p class="note">This was a simulated checkout. Nothing was charged or shipped.</p><button class="cta" data-b="close"><span>Continue browsing</span></button></div></div>
+</aside>
+</div>
+<noscript><p style="position:fixed;top:40%;left:0;right:0;text-align:center">MONOLITH needs JavaScript.</p></noscript>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="./monolith.js"></script>
+</body>
+</html>
