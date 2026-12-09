@@ -25,5 +25,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/work",
+      "destination": "/labs/",
+      "permanent": true
+    },
+    {
+      "source": "/work/",
+      "destination": "/labs/",
+      "permanent": true
+    }
   ]
 }
