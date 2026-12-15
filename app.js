@@ -41,34 +41,71 @@ if(!reduce.matches&&fine.matches){document.querySelectorAll('.hero .action,.work
 const form=document.querySelector('#workflow-form');if(form){const plans={web:['Content and navigation mapping','Responsive UI and commerce flows','CMS or platform integration','Accessibility and device checks'],software:['Workflow and role mapping','Data model and API specification','Implementation and integration tests','Deployment and system documentation'],motion:['Storyboard and creative references','Edit, pacing and motion treatment','Review and revision rounds','Platform-specific exports'],identity:['Audience and brand direction','Typography, colour and visual language','Campaign and format applications','Asset package and usage guidance'],ux:['User journeys and information architecture','Wireframes and interaction states','Responsive prototype and usability review','Component specifications and handoff'],ai:['Workflow and data-risk assessment','Model or rules-based integration design','Evaluation and human review checkpoints','Monitoring and exception handling']};let plan=null;const out=document.querySelector('#flow-checklist'),review=document.querySelector('#flow-review'),approved=document.querySelector('#flow-approved'),exportBtn=document.querySelector('#flow-export'),state=document.querySelector('#flow-state');function invalidate(){if(!plan)return;plan=null;out.replaceChildren();review.hidden=true;approved.checked=false;exportBtn.disabled=true;state.textContent='01 / Brief changed';document.querySelector('#workflow-text').textContent='Generate a new plan for the updated brief.'}form.addEventListener('input',invalidate);form.addEventListener('submit',e=>{e.preventDefault();const service=document.querySelector('#flow-service').value,priority=document.querySelector('#flow-priority').value,goal=document.querySelector('#flow-goal').value.trim();if(!goal||!plans[service])return;const stages=['Discover: confirm objective and scope',...plans[service],priority==='speed'?'Prioritize a minimum viable release and agree deferred work':priority==='flexible'?'Agree decision points and flexible milestones':'Reserve review time for polish and validation','Human approval and handover'];plan={service,priority,goal,stages,example:true};out.replaceChildren(...stages.map(s=>{const li=document.createElement('li');li.textContent=s;return li}));document.querySelector('#workflow-title').textContent='Review your plan.';document.querySelector('#workflow-text').textContent=goal;state.textContent='02 / Human review required';approved.checked=false;exportBtn.disabled=true;review.hidden=false});approved.addEventListener('change',()=>{exportBtn.disabled=!plan||!approved.checked;state.textContent=approved.checked?'03 / Approved for local export':'02 / Human review required'});exportBtn.addEventListener('click',()=>{if(!plan||!approved.checked)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...plan,reviewed:true},null,2)],{type:'application/json'}));a.download='FORM-example-workflow.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);state.textContent='04 / Plan exported locally'})}})();
 
 
-// Use the text's own viewport entry, not its section or an elapsed timer.
+// Reveal only text that can be seen in the current visual viewport.
 ;(()=>{
  const preference=matchMedia('(prefers-reduced-motion: reduce)');
- if(preference.matches||!('IntersectionObserver' in window)||!Element.prototype.animate||!CSS.supports('translate','0 1px'))return;
+ if(!Element.prototype.animate)return;
  const text='h1,h2,h3,h4,h5,h6,p,li,dt,dd,blockquote,figcaption,summary,.mono.ruletext';
  const owned='.hero,.discipline-stack,.words,.marquee,.lab-stage,.footword-type,form,dialog,[role="dialog"],nav,[data-no-text-reveal]';
- const active=new Set();
- const observer=new IntersectionObserver(entries=>{
-  for(const entry of entries){
-   const node=entry.target;
-   if(preference.matches||!entry.isIntersecting||entry.intersectionRect.height<1||entry.intersectionRect.width<1)continue;
-   observer.unobserve(node);
-   const animation=node.animate([{translate:'0 12px',opacity:.74},{translate:'0 0',opacity:1}],{duration:380,easing:'cubic-bezier(.42,0,.38,1)'});
-   active.add(animation);
-   const forget=()=>active.delete(animation);
+ const pending=new Set([...document.querySelectorAll('main :is('+text+'), .footer-directory :is('+text+')')].filter(node=>!node.closest(owned)&&node.textContent.trim()&&!node.querySelector(text)));
+ const active=new Map(), viewport=window.visualViewport;
+ const translate=window.CSS?.supports('translate','0 1px');
+ let frame=0,initial=true;
+ function seen(node,view,box=node.getBoundingClientRect()){
+  const x=Math.max(box.left,view.left),y=Math.max(box.top,view.top);
+  const w=Math.min(box.right,view.right)-x,h=Math.min(box.bottom,view.bottom)-y;
+  if(w<2||h<Math.min(14,box.height*.55)||box.height<2)return false;
+  if(node.checkVisibility&&!node.checkVisibility({opacityProperty:true,visibilityProperty:true,contentVisibilityAuto:true}))return false;
+  const computed=getComputedStyle(node);
+  if(computed.visibility!=='visible'||Number(computed.opacity)===0)return false;
+  for(const [fx,fy] of [[.15,.5],[.5,.5],[.85,.5],[.5,.22],[.5,.78]]){
+   const onTop=document.elementFromPoint(x+w*fx,y+h*fy);
+   if(onTop&&(node.contains(onTop)||(computed.pointerEvents==='none'&&onTop.contains(node))))return true;
+  }
+  return false;
+ }
+ function update(){
+  frame=0;
+  if(preference.matches||document.hidden)return;
+  const left=viewport?.offsetLeft??0,top=viewport?.offsetTop??0;
+  const view={left,top,right:left+(viewport?.width??innerWidth),bottom:top+(viewport?.height??innerHeight)};
+  for(const [node,animation] of active){
+   const box=node.getBoundingClientRect();
+   if(box.bottom<=view.top||box.top>=view.bottom){active.delete(node);animation.cancel();pending.add(node)}
+  }
+  const entered=[];
+  for(const node of pending){
+   if(!node.isConnected){pending.delete(node);continue}
+   if(seen(node,view))entered.push(node);
+  }
+  // Start animations after all geometry reads; do not pre-hide offscreen text.
+  for(const node of entered){
+   pending.delete(node);
+   if(initial)continue;
+   const opacity=Number(getComputedStyle(node).opacity);
+   const start={opacity:opacity*.38},end={opacity};
+   if(translate){start.translate='0 12px';end.translate='0 0'}
+   else if(getComputedStyle(node).transform==='none'){start.transform='translateY(12px)';end.transform='none'}
+   const animation=node.animate([start,end],{duration:460,easing:'cubic-bezier(.22,.61,.36,1)'});
+   active.set(node,animation);
+   const forget=()=>{if(active.get(node)===animation)active.delete(node)};
    animation.finished.then(forget,forget);
   }
- },{threshold:[0,.001],rootMargin:'0px 0px -4% 0px'});
- for(const node of document.querySelectorAll('main :is('+text+'), .footer-directory :is('+text+')')){
-  if(node.closest(owned)||!node.textContent.trim()||node.querySelector(text))continue;
-  const bounds=node.getBoundingClientRect();
-  // Avoid flashing or replaying the initial viewport, including direct anchors.
-  if(bounds.width&&bounds.height&&bounds.bottom>0&&bounds.top<window.innerHeight)continue;
-  observer.observe(node);
+  initial=false;
  }
+ function queue(){if((pending.size||active.size)&&!preference.matches&&!frame)frame=requestAnimationFrame(update)}
+ addEventListener('scroll',queue,{capture:true,passive:true});
+ addEventListener('resize',queue,{passive:true});
+ viewport?.addEventListener('resize',queue,{passive:true});
+ viewport?.addEventListener('scroll',queue,{passive:true});
+ document.addEventListener('toggle',queue,true);
+ document.addEventListener('visibilitychange',queue);
+ document.fonts?.ready.then(queue);
  preference.addEventListener('change',()=>{
-  if(!preference.matches)return;
-  observer.disconnect();
-  for(const animation of active)animation.cancel();
- },{once:true});
+  if(preference.matches){
+   for(const [node,animation] of active){animation.cancel();pending.add(node)}
+   active.clear();initial=true;
+  }else queue();
+ });
+ queue();
 })();
